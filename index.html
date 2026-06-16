@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sesión 1 · Acompañamiento Estratégico en IA | Diego & Ana María — ICONE ialabs</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+  :root{
+    --navy:#050d1f; --navy2:#0a1730;
+    --cyan:#00d4ff; --purple:#7b2fff; --orange:#ff8c00;
+    --green:#00d48a; --red:#ff4757; --yellow:#ffd23f;
+    --white:#ffffff; --muted:rgba(255,255,255,.62); --muted2:rgba(255,255,255,.40);
+    --card-bg:rgba(255,255,255,.04); --card-border:rgba(0,212,255,.18);
+    --diego:#00d4ff; --ana:#ff7ec8;
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:radial-gradient(1200px 700px at 80% -10%,rgba(123,47,255,.16),transparent 60%),
+               radial-gradient(1000px 600px at -10% 110%,rgba(0,212,255,.12),transparent 55%),
+               var(--navy);
+    color:var(--white); font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+    min-height:100vh; overflow-x:hidden;
+  }
+  canvas#particles{position:fixed;inset:0;z-index:0;pointer-events:none}
+  .gradient-text{background:linear-gradient(135deg,var(--cyan),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+
+  /* ---------- Top bar ---------- */
+  .topbar{position:fixed;top:0;left:0;right:0;z-index:30;display:flex;align-items:center;justify-content:space-between;
+    padding:14px 28px;background:rgba(5,13,31,.72);backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.06)}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.3px;font-size:.95rem}
+  .brand .dot{width:10px;height:10px;border-radius:50%;background:linear-gradient(135deg,var(--cyan),var(--purple));box-shadow:0 0 14px var(--cyan)}
+  .brand small{font-weight:500;color:var(--muted2);margin-left:4px}
+  .topnav{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}
+  .topnav button{background:transparent;border:1px solid transparent;color:var(--muted);font-size:.78rem;font-weight:600;
+    padding:7px 12px;border-radius:9px;cursor:pointer;transition:.18s;white-space:nowrap}
+  .topnav button:hover{color:#fff;background:rgba(255,255,255,.05)}
+  .topnav button.active{color:#fff;border-color:var(--card-border);background:rgba(0,212,255,.10)}
+  .topnav .idx{color:var(--cyan);font-weight:800;margin-right:5px}
+
+  /* ---------- Slides ---------- */
+  main{position:relative;z-index:5;max-width:1180px;margin:0 auto;padding:104px 28px 120px}
+  .slide{display:none;animation:fade .5s ease}
+  .slide.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:.72rem;letter-spacing:2px;text-transform:uppercase;
+    color:var(--cyan);font-weight:700;border:1px solid var(--card-border);padding:6px 14px;border-radius:50px;background:rgba(0,212,255,.06)}
+  h1.title{font-size:clamp(2rem,5vw,3.4rem);font-weight:900;line-height:1.05;margin:20px 0 14px;letter-spacing:-1px}
+  h2.section-title{font-size:clamp(1.6rem,3.6vw,2.4rem);font-weight:900;line-height:1.1;margin:16px 0 6px;letter-spacing:-.5px}
+  .lead{color:var(--muted);font-size:1.05rem;max-width:760px;line-height:1.6}
+
+  .card{background:var(--card-bg);border:1px solid var(--card-border);border-radius:18px;padding:24px}
+  .grid{display:grid;gap:18px}
+  .g2{grid-template-columns:repeat(2,1fr)}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  @media(max-width:820px){.g2,.g3{grid-template-columns:1fr}}
+
+  /* ---------- Cover ---------- */
+  .cover{text-align:center;padding-top:18px}
+  .people{display:flex;gap:26px;justify-content:center;flex-wrap:wrap;margin:34px 0 8px}
+  .person{display:flex;flex-direction:column;align-items:center;gap:10px}
+  .avatar{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;font-size:2rem;font-weight:900;
+    border:2px solid;background:rgba(255,255,255,.04)}
+  .person.d .avatar{border-color:var(--diego);color:var(--diego);box-shadow:0 0 30px rgba(0,212,255,.25)}
+  .person.a .avatar{border-color:var(--ana);color:var(--ana);box-shadow:0 0 30px rgba(255,126,200,.25)}
+  .person .name{font-weight:800;font-size:1.05rem}
+  .person .role{font-size:.8rem;color:var(--muted2);max-width:200px}
+  .cover .meta{display:inline-flex;gap:22px;flex-wrap:wrap;justify-content:center;margin-top:24px;color:var(--muted);font-size:.9rem}
+  .cover .meta b{color:#fff}
+  .amp{font-size:1.6rem;color:var(--muted2);align-self:center}
+
+  /* ---------- Agenda ---------- */
+  .agenda{display:flex;flex-direction:column;gap:12px;margin-top:24px}
+  .ag-item{display:grid;grid-template-columns:64px 1fr auto;align-items:center;gap:16px;
+    background:var(--card-bg);border:1px solid rgba(255,255,255,.07);border-left:3px solid var(--cyan);
+    border-radius:12px;padding:16px 20px;transition:.2s}
+  .ag-item:hover{border-left-color:var(--purple);background:rgba(123,47,255,.06)}
+  .ag-time{font-weight:800;color:var(--cyan);font-size:.9rem}
+  .ag-title{font-weight:700}
+  .ag-desc{font-size:.82rem;color:var(--muted2);margin-top:2px}
+  .ag-min{font-size:.78rem;color:var(--muted);background:rgba(255,255,255,.06);padding:4px 10px;border-radius:50px;white-space:nowrap}
+
+  /* ---------- Stats / scores ---------- */
+  .score-cols{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:22px}
+  @media(max-width:820px){.score-cols{grid-template-columns:1fr}}
+  .pcard{position:relative;overflow:hidden}
+  .pcard.d{border-color:rgba(0,212,255,.35)}
+  .pcard.a{border-color:rgba(255,126,200,.35)}
+  .pcard h3{display:flex;align-items:center;gap:10px;font-size:1.1rem}
+  .tag{font-size:.7rem;padding:3px 10px;border-radius:50px;font-weight:700}
+  .tag.d{color:var(--diego);background:rgba(0,212,255,.12)}
+  .tag.a{color:var(--ana);background:rgba(255,126,200,.12)}
+  .gauges{display:flex;gap:22px;margin:16px 0 6px}
+  .gauge{text-align:center;flex:1}
+  .gauge .num{font-size:2.6rem;font-weight:900;line-height:1}
+  .gauge .num span{font-size:1.1rem;color:var(--muted2)}
+  .gauge .lbl{font-size:.74rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-top:4px}
+  .crit{color:var(--red)} .warn{color:var(--orange)} .ok{color:var(--green)}
+  .bar-chart{display:flex;flex-direction:column;gap:9px;margin-top:14px}
+  .bar-row{display:grid;grid-template-columns:130px 1fr 38px;align-items:center;gap:10px}
+  .bar-label{font-size:.78rem;color:var(--muted);text-align:right}
+  .bar-track{background:rgba(255,255,255,.08);border-radius:50px;height:8px;overflow:hidden}
+  .bar-fill{height:100%;border-radius:50px;transition:width 1s ease;width:0}
+  .bar-fill.d{background:linear-gradient(90deg,var(--cyan),#3b82f6)}
+  .bar-fill.a{background:linear-gradient(90deg,var(--ana),var(--purple))}
+  .bar-val{font-size:.78rem;font-weight:700}
+  .asset{margin-top:14px;font-size:.82rem;color:var(--muted);border-top:1px dashed rgba(255,255,255,.1);padding-top:12px}
+  .asset b{color:var(--green)}
+  .chartbox{background:var(--card-bg);border:1px solid var(--card-border);border-radius:18px;padding:22px;margin-top:20px}
+  .chartbox h4{font-size:.9rem;color:var(--muted);font-weight:600;margin-bottom:8px;text-align:center}
+
+  /* ---------- Ecosistema ---------- */
+  .ia-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:22px}
+  @media(max-width:820px){.ia-grid{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:520px){.ia-grid{grid-template-columns:1fr}}
+  .ia{background:var(--card-bg);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:16px;transition:.2s}
+  .ia:hover{transform:translateY(-3px);border-color:var(--card-border)}
+  .ia .ico{font-size:1.5rem}
+  .ia .nm{font-weight:800;margin:6px 0 4px}
+  .ia .use{font-size:.76rem;color:var(--muted2);line-height:1.45}
+  .pills{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+  .pill{font-size:.66rem;font-weight:700;padding:3px 9px;border-radius:50px;border:1px solid}
+  .pill.d{color:var(--diego);border-color:rgba(0,212,255,.4);background:rgba(0,212,255,.08)}
+  .pill.a{color:var(--ana);border-color:rgba(255,126,200,.4);background:rgba(255,126,200,.08)}
+  .pill.new{color:var(--orange);border-color:rgba(255,140,0,.4);background:rgba(255,140,0,.08)}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;margin-top:18px;font-size:.78rem;color:var(--muted)}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .dotc{width:10px;height:10px;border-radius:50%}
+
+  /* ---------- Casos de uso ---------- */
+  .uc{border-left:3px solid;border-radius:12px;padding:18px 20px;background:var(--card-bg)}
+  .uc.d{border-color:var(--diego)} .uc.a{border-color:var(--ana)}
+  .uc h4{display:flex;align-items:center;gap:8px;font-size:1.05rem;margin-bottom:10px}
+  .uc ul{list-style:none;display:flex;flex-direction:column;gap:9px}
+  .uc li{font-size:.86rem;color:var(--muted);padding-left:22px;position:relative;line-height:1.45}
+  .uc li::before{content:"\25B8";position:absolute;left:0;color:var(--cyan);font-weight:900}
+  .uc.a li::before{color:var(--ana)}
+
+  /* ---------- Roadmap ---------- */
+  .road{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:24px}
+  @media(max-width:820px){.road{grid-template-columns:1fr}}
+  .month{background:var(--card-bg);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:22px;position:relative}
+  .month .mtag{position:absolute;top:-12px;left:20px;font-size:.72rem;font-weight:800;padding:5px 14px;border-radius:50px}
+  .month.m1 .mtag{background:linear-gradient(135deg,var(--cyan),var(--purple));color:#fff}
+  .month.m2 .mtag,.month.m3 .mtag{background:rgba(255,255,255,.08);color:var(--muted);border:1px solid rgba(255,255,255,.12)}
+  .month h4{margin:10px 0 6px;font-size:1.05rem}
+  .month .mode{font-size:.74rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:12px}
+  .month.m1 .mode{color:var(--cyan)} .month.m2 .mode,.month.m3 .mode{color:var(--muted2)}
+  .month ul{list-style:none;display:flex;flex-direction:column;gap:8px}
+  .month li{font-size:.82rem;color:var(--muted);padding-left:18px;position:relative;line-height:1.4}
+  .month li::before{content:"\2022";position:absolute;left:4px;color:var(--purple)}
+  .meta-strip{display:flex;gap:14px;flex-wrap:wrap;margin-top:24px}
+  .ms{flex:1;min-width:150px;background:var(--card-bg);border:1px solid var(--card-border);border-radius:14px;padding:16px;text-align:center}
+  .ms .v{font-size:1.7rem;font-weight:900;color:var(--cyan)}
+  .ms .k{font-size:.74rem;color:var(--muted);margin-top:3px}
+
+  /* ---------- Acuerdos ---------- */
+  .check{display:flex;flex-direction:column;gap:12px;margin-top:22px}
+  .ck{display:flex;gap:14px;align-items:flex-start;background:var(--card-bg);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:16px 18px}
+  .ck .box{width:24px;height:24px;border-radius:7px;border:2px solid var(--cyan);flex-shrink:0;display:grid;place-items:center;color:var(--cyan);font-weight:900;font-size:.9rem}
+  .ck b{display:block;margin-bottom:2px}
+  .ck p{font-size:.84rem;color:var(--muted)}
+  .tarea{margin-top:22px;background:linear-gradient(135deg,rgba(255,140,0,.12),rgba(123,47,255,.10));border:1px solid rgba(255,140,0,.3);border-radius:16px;padding:24px}
+  .tarea h4{color:var(--orange);display:flex;align-items:center;gap:8px;margin-bottom:10px}
+  .tarea ul{list-style:none;display:flex;flex-direction:column;gap:8px}
+  .tarea li{font-size:.9rem;color:var(--muted);padding-left:24px;position:relative}
+  .tarea li::before{content:"\270E";position:absolute;left:0;color:var(--orange)}
+
+  /* ---------- Nav controls ---------- */
+  .controls{position:fixed;bottom:0;left:0;right:0;z-index:30;display:flex;align-items:center;justify-content:space-between;
+    padding:14px 28px;background:rgba(5,13,31,.78);backdrop-filter:blur(14px);border-top:1px solid rgba(255,255,255,.06)}
+  .nav-btn{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.05);border:1px solid var(--card-border);
+    color:#fff;font-weight:700;font-size:.85rem;padding:10px 18px;border-radius:10px;cursor:pointer;transition:.18s}
+  .nav-btn:hover:not(:disabled){background:rgba(0,212,255,.12);transform:translateY(-1px)}
+  .nav-btn:active:not(:disabled){transform:scale(.97)}
+  .nav-btn:disabled{opacity:.3;cursor:not-allowed}
+  .nav-btn.primary{background:linear-gradient(135deg,var(--cyan),var(--purple));border:none}
+  .dots{display:flex;gap:8px}
+  .dots i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.18);cursor:pointer;transition:.2s}
+  .dots i.active{background:linear-gradient(135deg,var(--cyan),var(--purple));transform:scale(1.3)}
+  .progress-top{position:fixed;top:0;left:0;height:3px;z-index:40;background:linear-gradient(90deg,var(--cyan),var(--purple));transition:width .4s;box-shadow:0 0 12px var(--cyan)}
+  .hint{font-size:.72rem;color:var(--muted2);text-align:center}
+  @media(max-width:680px){.hint{display:none}.topnav{display:none}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="progress-top" id="progressTop" style="width:0"></div>
+<canvas id="particles"></canvas>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="brand"><span class="dot"></span>ICONE ialabs <small>&middot; Acompañamiento Estratégico</small></div>
+  <nav class="topnav" id="topnav"></nav>
+</div>
+
+<main>
+  <!-- 0 · PORTADA -->
+  <section class="slide active" data-name="Inicio">
+    <div class="cover">
+      <span class="eyebrow">&#9679; Sesión 1 de 12 · Sesión conjunta</span>
+      <h1 class="title">Acompañamiento Estratégico en <span class="gradient-text">Inteligencia Artificial</span></h1>
+      <p class="lead" style="margin:0 auto">Arrancamos juntos. Tres meses para convertir la IA en una ventaja real de liderazgo comercial: más visibilidad, mejores decisiones y mucho menos tiempo operativo.</p>
+      <div class="people">
+        <div class="person d"><div class="avatar">DA</div><div class="name">Diego Artunduaga</div><div class="role">Gerente Comercial CO/PE/EC · Boston Medical Group</div></div>
+        <div class="amp">&amp;</div>
+        <div class="person a"><div class="avatar">AM</div><div class="name">Ana María Hincapié</div><div class="role">Sales Manager · Merz Aesthetics</div></div>
+      </div>
+      <div class="meta">
+        <span>&#128197; <b>Hoy</b> · Sesión inaugural</span>
+        <span>&#9201;&#65039; <b>2 horas</b> · 100% virtual</span>
+        <span>&#128172; Soporte por <b>WhatsApp</b></span>
+        <span>&#127891; Facilita <b>Jorge Hugo Pérez</b></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 1 · AGENDA -->
+  <section class="slide" data-name="Agenda">
+    <span class="eyebrow">Agenda &amp; objetivos</span>
+    <h2 class="section-title">Cómo vamos a usar estas <span class="gradient-text">2 horas</span></h2>
+    <p class="lead">Objetivo de hoy: alinear expectativas, ver el punto de partida de cada uno y dejar claro el ecosistema de IA con el que vamos a trabajar.</p>
+    <div class="agenda">
+      <div class="ag-item"><span class="ag-time">00:00</span><div><div class="ag-title">Bienvenida y propósito del programa</div><div class="ag-desc">Por qué este acompañamiento y qué cambia al terminarlo</div></div><span class="ag-min">15 min</span></div>
+      <div class="ag-item"><span class="ag-time">00:15</span><div><div class="ag-title">Acuerdos de trabajo y logística</div><div class="ag-desc">Ritmo semanal, grabaciones, soporte WhatsApp, qué es conjunto y qué individual</div></div><span class="ag-min">10 min</span></div>
+      <div class="ag-item"><span class="ag-time">00:25</span><div><div class="ag-title">Punto de partida: diagnósticos</div><div class="ag-desc">LinkedIn y madurez en IA de Diego y Ana María, lado a lado</div></div><span class="ag-min">25 min</span></div>
+      <div class="ag-item"><span class="ag-time">00:50</span><div><div class="ag-title">El ecosistema de 9 IAs</div><div class="ag-desc">Qué hace cada una y por dónde empezamos con lo que ya usan</div></div><span class="ag-min">30 min</span></div>
+      <div class="ag-item"><span class="ag-time">01:20</span><div><div class="ag-title">Casos de uso prioritarios de cada uno</div><div class="ag-desc">Dolores reales &#8594; cómo la IA los resuelve esta semana</div></div><span class="ag-min">20 min</span></div>
+      <div class="ag-item"><span class="ag-time">01:40</span><div><div class="ag-title">Hoja de ruta de 3 meses</div><div class="ag-desc">Qué construimos juntos y qué se profundiza individualmente</div></div><span class="ag-min">15 min</span></div>
+      <div class="ag-item"><span class="ag-time">01:55</span><div><div class="ag-title">Compromisos y tarea para la próxima</div><div class="ag-desc">Qué se llevan listo para la sesión 2</div></div><span class="ag-min">5 min</span></div>
+    </div>
+  </section>
+
+  <!-- 2 · DIAGNÓSTICO -->
+  <section class="slide" data-name="Diagnóstico">
+    <span class="eyebrow">Punto de partida</span>
+    <h2 class="section-title">Dónde estamos <span class="gradient-text">hoy</span></h2>
+    <p class="lead">Estos números no son una calificación: son la línea base. La gracia del programa es ver cómo suben en 3 meses.</p>
+    <div class="score-cols">
+      <div class="card pcard d">
+        <h3><span style="color:var(--diego)">&#9679;</span> Diego <span class="tag d">Explorador IA</span></h3>
+        <div class="gauges">
+          <div class="gauge"><div class="num warn">40<span>/100</span></div><div class="lbl">Perfil LinkedIn</div></div>
+          <div class="gauge"><div class="num warn">49<span>/100</span></div><div class="lbl">Madurez en IA</div></div>
+        </div>
+        <div class="bar-chart" data-bars>
+          <div class="bar-row"><span class="bar-label">Productividad</span><div class="bar-track"><div class="bar-fill d" data-w="60"></div></div><span class="bar-val" style="color:var(--diego)">60</span></div>
+          <div class="bar-row"><span class="bar-label">Ecosistema IA</span><div class="bar-track"><div class="bar-fill d" data-w="53"></div></div><span class="bar-val" style="color:var(--diego)">53</span></div>
+          <div class="bar-row"><span class="bar-label">Dirección</span><div class="bar-track"><div class="bar-fill d" data-w="53"></div></div><span class="bar-val" style="color:var(--diego)">53</span></div>
+          <div class="bar-row"><span class="bar-label">Influencia</span><div class="bar-track"><div class="bar-fill d" data-w="47"></div></div><span class="bar-val" style="color:var(--diego)">47</span></div>
+          <div class="bar-row"><span class="bar-label">Salud IA</span><div class="bar-track"><div class="bar-fill d" data-w="33"></div></div><span class="bar-val" style="color:var(--diego)">33</span></div>
+        </div>
+        <div class="asset">Ya trabaja con <b>Claude</b> y <b>Perplexity</b> (de pago). Brecha LinkedIn: About desactualizado, experiencia sin logros, sin Destacado ni Servicios.</div>
+      </div>
+      <div class="card pcard a">
+        <h3><span style="color:var(--ana)">&#9679;</span> Ana María <span class="tag a">Exploradora IA</span></h3>
+        <div class="gauges">
+          <div class="gauge"><div class="num crit">31<span>/100</span></div><div class="lbl">Perfil LinkedIn</div></div>
+          <div class="gauge"><div class="num warn">40<span>/100</span></div><div class="lbl">Madurez en IA</div></div>
+        </div>
+        <div class="bar-chart" data-bars>
+          <div class="bar-row"><span class="bar-label">Equipo</span><div class="bar-track"><div class="bar-fill a" data-w="53"></div></div><span class="bar-val" style="color:var(--ana)">53</span></div>
+          <div class="bar-row"><span class="bar-label">Ecosistema IA</span><div class="bar-track"><div class="bar-fill a" data-w="47"></div></div><span class="bar-val" style="color:var(--ana)">47</span></div>
+          <div class="bar-row"><span class="bar-label">Fundamentos</span><div class="bar-track"><div class="bar-fill a" data-w="33"></div></div><span class="bar-val" style="color:var(--ana)">33</span></div>
+          <div class="bar-row"><span class="bar-label">Presentaciones</span><div class="bar-track"><div class="bar-fill a" data-w="33"></div></div><span class="bar-val" style="color:var(--ana)">33</span></div>
+          <div class="bar-row"><span class="bar-label">Automatización</span><div class="bar-track"><div class="bar-fill a" data-w="33"></div></div><span class="bar-val" style="color:var(--ana)">33</span></div>
+        </div>
+        <div class="asset">Ya trabaja con <b>Claude</b> (propio) y <b>Copilot</b> (corporativo). Activo fuerte: ascenso Executive &#8594; KAM &#8594; Sales Manager en 3 años + premio <b>Top PerforMerz</b>.</div>
+      </div>
+    </div>
+    <div class="chartbox">
+      <h4>Madurez en IA por dimensión · línea base de hoy</h4>
+      <canvas id="radar" height="120"></canvas>
+    </div>
+  </section>
+
+  <!-- 3 · ECOSISTEMA -->
+  <section class="slide" data-name="Ecosistema IA">
+    <span class="eyebrow">El arsenal</span>
+    <h2 class="section-title">El ecosistema de <span class="gradient-text">9 inteligencias</span></h2>
+    <p class="lead">No se trata de usarlas todas a la vez. Empezamos por lo que ya tienen en la mano y vamos sumando según cada objetivo.</p>
+    <div class="ia-grid">
+      <div class="ia"><div class="ico">&#129504;</div><div class="nm">Claude</div><div class="use">Razonamiento, redacción estratégica, análisis de documentos largos.</div><div class="pills"><span class="pill d">Diego</span><span class="pill a">Ana M.</span></div></div>
+      <div class="ia"><div class="ico">&#128270;</div><div class="nm">Perplexity</div><div class="use">Investigación con fuentes citadas, inteligencia de mercado.</div><div class="pills"><span class="pill d">Diego</span></div></div>
+      <div class="ia"><div class="ico">&#128188;</div><div class="nm">Copilot</div><div class="use">IA dentro de Office: Excel, PowerPoint, Outlook, Teams.</div><div class="pills"><span class="pill a">Ana M.</span></div></div>
+      <div class="ia"><div class="ico">&#128172;</div><div class="nm">ChatGPT</div><div class="use">Versatilidad general, voz, GPTs a la medida.</div><div class="pills"><span class="pill new">Por sumar</span></div></div>
+      <div class="ia"><div class="ico">&#10024;</div><div class="nm">Gemini / Google</div><div class="use">Integración con Workspace, contexto largo, multimodal.</div><div class="pills"><span class="pill new">Por sumar</span></div></div>
+      <div class="ia"><div class="ico">&#9889;</div><div class="nm">Grok</div><div class="use">Tiempo real, tendencias y conversación en X.</div><div class="pills"><span class="pill new">Por sumar</span></div></div>
+      <div class="ia"><div class="ico">&#127820;</div><div class="nm">Nano Banana</div><div class="use">Generación y edición de imágenes para contenido y marca.</div><div class="pills"><span class="pill new">Por sumar</span></div></div>
+      <div class="ia"><div class="ico">&#127912;</div><div class="nm">Canva AI</div><div class="use">Presentaciones y piezas visuales en minutos.</div><div class="pills"><span class="pill new">Por sumar</span></div></div>
+      <div class="ia"><div class="ico">&#127916;</div><div class="nm">Veo 3</div><div class="use">Video generado por IA para campañas y formación.</div><div class="pills"><span class="pill new">Por sumar</span></div></div>
+    </div>
+    <div class="legend">
+      <span><i class="dotc" style="background:var(--diego)"></i> Ya lo usa Diego</span>
+      <span><i class="dotc" style="background:var(--ana)"></i> Ya lo usa Ana María</span>
+      <span><i class="dotc" style="background:var(--orange)"></i> Lo incorporamos en el programa</span>
+    </div>
+  </section>
+
+  <!-- 4 · CASOS DE USO -->
+  <section class="slide" data-name="Casos de uso">
+    <span class="eyebrow">De la teoría a la práctica</span>
+    <h2 class="section-title">Qué resolvemos <span class="gradient-text">primero</span></h2>
+    <p class="lead">Cada uno arranca por su dolor más concreto. La IA tiene que devolver tiempo y visibilidad desde la semana 1.</p>
+    <div class="grid g2" style="margin-top:22px">
+      <div class="uc d">
+        <h4><span style="color:var(--diego)">&#9679;</span> Diego · liderazgo comercial multipaís</h4>
+        <ul>
+          <li>Preparar reuniones y propuestas comerciales en una fracción del tiempo</li>
+          <li>Análisis de mercado CO/PE/EC con fuentes verificables (Perplexity)</li>
+          <li>Reingeniería del perfil de LinkedIn para autoridad y generación de relaciones</li>
+          <li>Tableros y reportes que hoy consumen horas, asistidos por IA</li>
+        </ul>
+      </div>
+      <div class="uc a">
+        <h4><span style="color:var(--ana)">&#9679;</span> Ana María · gestión de equipo de 6</h4>
+        <ul>
+          <li>Visibilidad y trazabilidad del seguimiento del equipo, sin microgestión</li>
+          <li>Business reviews y presentaciones de impacto en menos tiempo</li>
+          <li>Bajar la información al equipo con claridad y consistencia</li>
+          <li>Eficiencia diaria: agenda, recordatorios y priorización asistida</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card" style="margin-top:18px;border-color:rgba(123,47,255,.3)">
+      <h4 style="display:flex;align-items:center;gap:8px;margin-bottom:6px">&#129309; Lo que ganan al hacerlo juntos</h4>
+      <p style="font-size:.9rem;color:var(--muted)">El Mes 1 es compartido a propósito: aprenden el mismo lenguaje de IA, se retan con casos reales de dos industrias distintas (dispositivos médicos y estética) y construyen una base común antes de profundizar cada uno por su lado.</p>
+    </div>
+  </section>
+
+  <!-- 5 · ROADMAP -->
+  <section class="slide" data-name="Plan 3 meses">
+    <span class="eyebrow">La ruta</span>
+    <h2 class="section-title">El programa en <span class="gradient-text">3 meses</span></h2>
+    <p class="lead">12 sesiones semanales de 2 horas, más trabajo en off acompañado. Empezamos juntos y terminamos con un plan a la medida de cada uno.</p>
+    <div class="road">
+      <div class="month m1"><span class="mtag">Mes 1 · Ahora</span><div class="mode">Sesiones conjuntas</div><h4>Fundamentos &amp; ecosistema</h4>
+        <ul><li>Lenguaje común de IA</li><li>Dominio de las herramientas base</li><li>Primeros casos de uso reales</li><li>Hábitos de productividad con IA</li></ul></div>
+      <div class="month m2"><span class="mtag">Mes 2</span><div class="mode">Sesiones individuales</div><h4>Aplicación &amp; LinkedIn</h4>
+        <ul><li>Casos profundos por rol</li><li>Reingeniería de LinkedIn en off (sem. 5&#8211;8)</li><li>Sesión 8: validación del perfil</li><li>Automatizaciones del día a día</li></ul></div>
+      <div class="month m3"><span class="mtag">Mes 3</span><div class="mode">Sesiones individuales</div><h4>Autonomía &amp; estrategia</h4>
+        <ul><li>Flujos propios consolidados</li><li>IA en decisiones comerciales</li><li>Plan de continuidad sin acompañamiento</li><li>Cierre y medición de avance</li></ul></div>
+    </div>
+    <div class="meta-strip">
+      <div class="ms"><div class="v">12</div><div class="k">sesiones de 2h</div></div>
+      <div class="ms"><div class="v">46h</div><div class="k">dedicación total (24h sesión + 22h off)</div></div>
+      <div class="ms"><div class="v">100%</div><div class="k">virtual + soporte WhatsApp</div></div>
+      <div class="ms"><div class="v">9</div><div class="k">IAs en el ecosistema</div></div>
+    </div>
+  </section>
+
+  <!-- 6 · ACUERDOS -->
+  <section class="slide" data-name="Acuerdos">
+    <span class="eyebrow">Cierre</span>
+    <h2 class="section-title">Nuestros <span class="gradient-text">acuerdos</span></h2>
+    <p class="lead">Para que el programa funcione, tres compromisos simples de lado y lado.</p>
+    <div class="check">
+      <div class="ck"><div class="box">&#10003;</div><div><b>Ritmo semanal sostenido</b><p>Una sesión por semana, con cámara y participación activa. La constancia es el 80% del resultado.</p></div></div>
+      <div class="ck"><div class="box">&#10003;</div><div><b>Practicar entre sesiones</b><p>La IA se aprende usándola. El trabajo en off es donde de verdad se consolida el hábito.</p></div></div>
+      <div class="ck"><div class="box">&#10003;</div><div><b>Traer casos reales</b><p>Mientras más concretos los retos de su trabajo, más útil y aplicable cada sesión.</p></div></div>
+    </div>
+    <div class="tarea">
+      <h4>&#128204; Tarea para la sesión 2</h4>
+      <ul>
+        <li>Listar 3 tareas de su semana que más tiempo les quitan</li>
+        <li>Tener Claude abierto y listo para trabajar en vivo</li>
+        <li>Ana María: identificar la próxima business review a preparar · Diego: la próxima propuesta o reunión clave</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<!-- CONTROLS -->
+<div class="controls">
+  <button class="nav-btn" id="prevBtn">&#8592; Anterior</button>
+  <div style="display:flex;flex-direction:column;align-items:center;gap:8px">
+    <div class="dots" id="dots"></div>
+    <div class="hint">Usa &#8592; &#8594; del teclado para navegar</div>
+  </div>
+  <button class="nav-btn primary" id="nextBtn">Siguiente &#8594;</button>
+</div>
+
+<script>
+/* ====== Navegación entre slides ====== */
+const slides=[...document.querySelectorAll('.slide')];
+const topnav=document.getElementById('topnav');
+const dotsWrap=document.getElementById('dots');
+const prevBtn=document.getElementById('prevBtn');
+const nextBtn=document.getElementById('nextBtn');
+const progressTop=document.getElementById('progressTop');
+let cur=0, radarDrawn=false;
+
+slides.forEach((s,i)=>{
+  const b=document.createElement('button');
+  b.innerHTML='<span class="idx">'+(i+1)+'</span>'+s.dataset.name;
+  b.onclick=()=>go(i); topnav.appendChild(b);
+  const d=document.createElement('i'); d.onclick=()=>go(i); dotsWrap.appendChild(d);
+});
+const navBtns=[...topnav.children], navDots=[...dotsWrap.children];
+
+function go(i){
+  i=Math.max(0,Math.min(slides.length-1,i));
+  slides[cur].classList.remove('active');
+  navBtns[cur].classList.remove('active'); navDots[cur].classList.remove('active');
+  cur=i;
+  slides[cur].classList.add('active');
+  navBtns[cur].classList.add('active'); navDots[cur].classList.add('active');
+  prevBtn.disabled=(cur===0); nextBtn.disabled=(cur===slides.length-1);
+  progressTop.style.width=((cur)/(slides.length-1)*100)+'%';
+  window.scrollTo({top:0,behavior:'smooth'});
+  navBtns[cur].scrollIntoView({inline:'center',block:'nearest'});
+  animateBars(slides[cur]);
+  if(slides[cur].dataset.name==='Diagnóstico' && !radarDrawn){drawRadar();radarDrawn=true;}
+}
+prevBtn.onclick=()=>go(cur-1);
+nextBtn.onclick=()=>go(cur+1);
+document.addEventListener('keydown',function(e){
+  if(e.key==='ArrowRight'||e.key==='PageDown'){go(cur+1)}
+  if(e.key==='ArrowLeft'||e.key==='PageUp'){go(cur-1)}
+});
+function animateBars(slide){
+  slide.querySelectorAll('.bar-fill').forEach(function(f){f.style.width='0';requestAnimationFrame(function(){setTimeout(function(){f.style.width=f.dataset.w+'%'},60)})});
+}
+go(0);
+
+/* ====== Radar Chart.js ====== */
+function drawRadar(){
+  const ctx=document.getElementById('radar');
+  if(!ctx||typeof Chart==='undefined')return;
+  new Chart(ctx,{
+    type:'radar',
+    data:{
+      labels:['Productividad','Ecosistema IA','Dirección / Equipo','Influencia / Present.','Salud / Fundamentos'],
+      datasets:[
+        {label:'Diego',data:[60,53,53,47,33],borderColor:'#00d4ff',backgroundColor:'rgba(0,212,255,.15)',pointBackgroundColor:'#00d4ff',borderWidth:2},
+        {label:'Ana María',data:[33,47,53,33,33],borderColor:'#ff7ec8',backgroundColor:'rgba(255,126,200,.15)',pointBackgroundColor:'#ff7ec8',borderWidth:2}
+      ]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:true,
+      plugins:{legend:{labels:{color:'#fff',font:{size:13}}}},
+      scales:{r:{
+        min:0,max:70,
+        angleLines:{color:'rgba(255,255,255,.12)'},
+        grid:{color:'rgba(255,255,255,.12)'},
+        pointLabels:{color:'rgba(255,255,255,.75)',font:{size:11}},
+        ticks:{display:false,stepSize:20}
+      }}
+    }
+  });
+}
+
+/* ====== Partículas ====== */
+const cv=document.getElementById('particles'),cx=cv.getContext('2d');
+let W,H,parts;
+const reduce=window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+function resize(){W=cv.width=innerWidth;H=cv.height=innerHeight;}
+resize();addEventListener('resize',resize);
+function init(){parts=Array.from({length:Math.min(70,Math.floor(W/22))},function(){return{
+  x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.35,vy:(Math.random()-.5)*.35,
+  r:Math.random()*1.8+.6,c:Math.random()>.5?'0,212,255':'123,47,255'}});}
+init();addEventListener('resize',init);
+function loop(){
+  cx.clearRect(0,0,W,H);
+  for(let i=0;i<parts.length;i++){
+    const p=parts[i];p.x+=p.vx;p.y+=p.vy;
+    if(p.x<0||p.x>W)p.vx*=-1; if(p.y<0||p.y>H)p.vy*=-1;
+    cx.beginPath();cx.arc(p.x,p.y,p.r,0,7);cx.fillStyle='rgba('+p.c+',.6)';cx.fill();
+    for(let j=i+1;j<parts.length;j++){
+      const q=parts[j],dx=p.x-q.x,dy=p.y-q.y,d=Math.hypot(dx,dy);
+      if(d<120){cx.beginPath();cx.moveTo(p.x,p.y);cx.lineTo(q.x,q.y);
+        cx.strokeStyle='rgba(0,212,255,'+(.12*(1-d/120))+')';cx.lineWidth=.6;cx.stroke();}
+    }
+  }
+  requestAnimationFrame(loop);
+}
+if(!reduce)loop(); else {cx.clearRect(0,0,W,H);}
+</script>
+</body>
+</html>
